@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Hub — Ứng Dụng Ôn Tập & Trắc Nghiệm Đa Đề</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(30, 58, 138, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+    .brand p { font-size: 0.82rem; opacity: 0.9; }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .deck-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .deck-select option {
+      color: var(--text);
+      background: #fff;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-accent {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .progress-wrap {
+      margin: 10px 0 6px;
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: inline-block;
+    }
+    .status-dot.unsure { background: #dc2626; }
+    .status-dot.partial { background: #d97706; }
+    .status-dot.mastered { background: #16a34a; }
+
+    .table-responsive {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-soft); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .hanzi { font-size: 1.32rem; font-weight: 700; }
+    .pinyin { color: var(--primary); font-weight: 600; }
+    .hanviet { color: var(--accent); font-weight: 600; font-size: 0.85rem; }
+
+    .example-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 13px 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+    .example-box h4 { font-size: 0.92rem; color: var(--primary-dark); margin-bottom: 6px; }
+    .example-box ul { padding-left: 18px; font-size: 0.9rem; }
+    .example-box li { margin-bottom: 4px; }
+
+    .hint-box {
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .hint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-warning { background: #f59e0b; color: #fff; }
+    .btn-warning:hover { background: #d97706; }
+
+    .btn-light {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .btn-light:hover { background: rgba(255,255,255,0.28); }
+
+    .hint-step {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border-radius: 8px;
+      border-left: 3px solid #f59e0b;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .hint-step.visible { display: block; }
+
+    .mini-check {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      margin: 14px 0;
+    }
+
+    .mini-q {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .mini-q:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+    .mini-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .mini-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.87rem;
+    }
+    .mini-opt.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .mini-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .mini-feedback { margin-top: 6px; font-size: 0.85rem; font-weight: 500; }
+
+    .self-assess {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 14px;
+    }
+
+    .assess-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .assess-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .assess-btn[data-level="unsure"].active { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .assess-btn[data-level="partial"].active { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+    .assess-btn[data-level="mastered"].active { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+    .step-footer-nav { display: flex; justify-content: space-between; margin-top: 16px; }
+
+    /* Quiz */
+    .quiz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .quiz-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .quiz-summary-bar { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--text-muted); }
+
+    .quiz-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .quiz-q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-q-text { font-weight: 700; font-size: 0.96rem; }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) { .quiz-options { grid-template-columns: 1fr; } }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-size: 0.89rem;
+    }
+    .quiz-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+    .quiz-opt.selected-correct { background: var(--success-bg); border-color: var(--success); color: #14532d; font-weight: 700; }
+    .quiz-opt.selected-wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; font-weight: 700; }
+    .quiz-opt.reveal-correct { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+
+    .quiz-hint-text {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--warning-bg);
+      border-radius: 7px;
+      font-size: 0.85rem;
+      color: #92400e;
+      display: none;
+    }
+
+    .quiz-explanation {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .quiz-explanation.correct { background: var(--success-bg); border-left: 4px solid var(--success); color: #14532d; display: block; }
+    .quiz-explanation.wrong { background: var(--danger-bg); border-left: 4px solid var(--danger); color: #7f1d1d; display: block; }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 88px; }
+
+    .pomodoro-display {
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0;
+    }
+
+    .timer-mode-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; }
+    .timer-tab {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .timer-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .time-text { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary-dark); }
+    .timer-controls { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+
+    textarea.notebook {
+      width: 100%;
+      min-height: 140px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.89rem;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    textarea.notebook:focus { outline: none; border-color: var(--primary); }
+    .note-status { font-size: 0.76rem; color: var(--success); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Modal nạp đề mới */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-box textarea {
+      width: 100%;
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Study Hub — Ôn Tập Từng Bước & Trắc Nghiệm Đa Đề</h1>
+      <p>Cắm thêm đề mới dễ dàng • Lưu tiến độ tự động qua localStorage</p>
+    </div>
+
+    <div class="header-controls">
+      <select class="deck-select" id="deckSelector" onchange="selectDeck(this.value)" title="Chọn đề / bài học"></select>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeStudy" onclick="switchMode('study')">1. Ôn tập</button>
+        <button class="mode-btn" id="btnModeQuiz" onclick="switchMode('quiz')">2. Trắc nghiệm</button>
+      </div>
+
+      <button class="btn btn-light" onclick="openImportModal()">+ Nạp đề (JSON)</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main>
+    <!-- Tiến độ của đề hiện tại -->
+    <div class="card">
+      <div class="section-title">
+        <span id="deckTitleDisplay">Đang tải...</span>
+        <span class="badge" id="overallPercentBadge">0%</span>
+      </div>
+      <p id="deckSubtitleDisplay" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:6px;"></p>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="overallProgressBar"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="studyProgressText">Chuyên đề nắm vững: 0/0</span>
+        <span id="quizProgressText">Trắc nghiệm đúng: 0/0</span>
+      </div>
+    </div>
+
+    <!-- Chế độ 1: Ôn tập từng bước -->
+    <section id="studySection">
+      <div class="step-nav" id="stepNav"></div>
+      <div class="card" id="stepContentCard"></div>
+    </section>
+
+    <!-- Chế độ 2: Trắc nghiệm tương tác -->
+    <section id="quizSection" class="hidden">
+      <div class="card">
+        <div class="section-title">
+          <span>Ngân Hàng Câu Hỏi Trắc Nghiệm</span>
+          <span class="badge badge-accent" id="quizCountBadge">0 câu</span>
+        </div>
+
+        <div class="quiz-controls">
+          <div class="quiz-filters">
+            <label for="topicFilter" style="font-size:0.85rem; font-weight:600;">Chuyên đề:</label>
+            <select id="topicFilter" onchange="renderQuiz()"></select>
+
+            <button class="btn btn-outline" id="btnWrongOnly" onclick="toggleWrongOnly()">
+              Câu làm sai (<span id="wrongCountBadge">0</span>)
+            </button>
+          </div>
+
+          <button class="btn btn-outline" style="color:var(--danger); border-color:#fecaca;" onclick="resetQuiz()">
+            Làm lại đề này
+          </button>
+        </div>
+
+        <div class="quiz-summary-bar">
+          <div class="stat-box">
+            <div class="num" id="statAnswered">0/0</div>
+            <div class="lbl">Đã làm</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" style="color:var(--success);" id="statCorrect">0</div>
+            <div class="lbl">Đúng</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" style="color:var(--danger);" id="statWrong">0</div>
+            <div class="lbl">Sai</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" style="color:var(--accent);" id="statScore">0.0</div>
+            <div class="lbl">Điểm / 10</div>
+          </div>
+        </div>
+
+        <div id="quizListContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <div class="section-title">
+        <span>Đồng hồ tập trung</span>
+        <span class="badge">Pomodoro</span>
+      </div>
+      <div class="pomodoro-display">
+        <div class="timer-mode-tabs">
+          <button class="timer-tab active" id="tabFocus" onclick="setTimerMode('focus')">Học 25p</button>
+          <button class="timer-tab" id="tabBreak" onclick="setTimerMode('break')">Nghỉ 5p</button>
+        </div>
+        <div class="time-text" id="timerDisplay">25:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="btnTimerStart" onclick="toggleTimer()">Bắt đầu</button>
+          <button class="btn btn-outline" onclick="resetTimer()">Đặt lại</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>Sổ tay ghi chú nhanh</span></div>
+      <p style="font-size:0.8rem; color:var(--text-muted);" id="noteTopicLabel">Ghi chú chuyên đề</p>
+      <textarea
+        class="notebook"
+        id="topicNotebook"
+        placeholder="Ghi chú mẹo nhớ, công thức, lưu ý..."
+        oninput="saveNote()"
+      ></textarea>
+      <div class="note-status">
+        <span id="noteSavedMsg">Tự động lưu</span>
+        <button class="btn btn-outline" style="padding:3px 8px; font-size:0.74rem;" onclick="clearCurrentNote()">Xóa</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Modal Nạp / Thêm Đề Mới bằng JSON -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Nạp / Thêm Đề Học Tập Mới (JSON)</h3>
+      <button class="btn btn-outline" onclick="closeImportModal()">Đóng</button>
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">
+      Dán object JSON của đề mới vào ô dưới đây (hoặc nhấn <strong>Chép mẫu JSON</strong> để xem cấu trúc). Dữ liệu sẽ được lưu vào trình duyệt.
+    </p>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn btn-outline" onclick="fillSampleJson()">Chép mẫu JSON đề mới</button>
+      <button class="btn btn-outline" style="color:var(--danger);" onclick="clearCustomDecks()">Xóa các đề đã nạp thêm</button>
+    </div>
+    <textarea id="jsonInputArea" placeholder='{"id": "de-2", "title": "...", ...}'></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeImportModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="importDeckFromJson()">Lưu & Kích hoạt đề</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // KHU VỰC CẮM DỮ LIỆU ĐỀ MỚI (Mỗi đề là 1 key trong window.STUDY_APP_DECKS)
+  // =========================================================================
+  window.STUDY_APP_DECKS = window.STUDY_APP_DECKS || {};
+
+  window.STUDY_APP_DECKS["cn-basic-1"] = {
+    id: "cn-basic-1",
+    title: "Đề 1: Tiếng Trung Cơ Bản — Trang Vở Ghi Tay",
+    subtitle: "5 chuyên đề ôn tập từng bước + 70 câu trắc nghiệm tương tác bám sát vở ghi",
+    steps: [
+      {
+        id: 1,
+        shortTitle: "CĐ 1: Số từ & Tính từ",
+        title: "Chuyên đề 1: Số từ, Hình dung từ & Danh từ nền tảng",
+        summary: "Làm quen số đếm (1, 5, 8), tính từ đối lập (to - nhỏ), màu sắc (trắng), danh từ (miệng, ngựa, trái tim, cửa) và trật tự tính từ đứng trước danh từ.",
+        vocab: [
+          { hanzi: "一", pinyin: "yī", type: "Số từ", hanviet: "nhất", meaning: "số 1", note: "1 nét ngang" },
+          { hanzi: "五", pinyin: "wǔ", type: "Số từ", hanviet: "ngũ", meaning: "số 5", note: "Thanh 3" },
+          { hanzi: "八", pinyin: "bā", type: "Số từ", hanviet: "bát", meaning: "số 8", note: "Thanh 1" },
+          { hanzi: "小", pinyin: "xiǎo", type: "HDT", hanviet: "tiểu", meaning: "nhỏ, bé", note: "Đối nghĩa với 大" },
+          { hanzi: "大", pinyin: "dà", type: "HDT", hanviet: "đại", meaning: "lớn, to", note: "Thanh 4" },
+          { hanzi: "口", pinyin: "kǒu", type: "Danh từ", hanviet: "khẩu", meaning: "miệng", note: "大口: miệng rộng" },
+          { hanzi: "马", pinyin: "mǎ", type: "Danh từ", hanviet: "mã", meaning: "ngựa", note: "白马: ngựa trắng" },
+          { hanzi: "白", pinyin: "bái", type: "HDT", hanviet: "bạch", meaning: "trắng, màu trắng", note: "Thanh 2" },
+          { hanzi: "好", pinyin: "hǎo", type: "HDT", hanviet: "hảo", meaning: "tốt, đẹp, hay, ngon", note: "女 + 子" },
+          { hanzi: "心", pinyin: "xīn", type: "Danh từ", hanviet: "tâm", meaning: "trái tim", note: "Có trong 您" },
+          { hanzi: "门", pinyin: "mén", type: "Danh từ", hanviet: "môn", meaning: "cửa, cổng", note: "Phân biệt với 们" },
+          { hanzi: "忙", pinyin: "máng", type: "HDT", hanviet: "mang", meaning: "bận rộn", note: "Bộ Tâm đứng (忄)" },
+          { hanzi: "难", pinyin: "nán", type: "HDT", hanviet: "nan", meaning: "khó", note: "Phân biệt với 男" }
+        ],
+        examples: [
+          "<strong>大口 (dà kǒu):</strong> Miệng rộng (tính từ 大 đứng trước danh từ 口).",
+          "<strong>白马 (bái mǎ):</strong> Ngựa trắng (tính từ 白 đứng trước danh từ 马).",
+          "<strong>Đời sống sinh viên:</strong> Tuần đồ án vừa <em>忙 (máng - bận rộn)</em> vừa <em>难 (nán - khó)</em>, nhưng điểm số lại rất <em>好 (hǎo - tốt)</em>."
+        ],
+        hints: [
+          "<strong>Gợi ý 1:</strong> Tính từ miêu tả đứng <em>trước</em> danh từ (大口 = rộng + miệng = miệng rộng).",
+          "<strong>Gợi ý 2:</strong> Chú ý phân biệt <strong>难 (nán - khó)</strong> và <strong>男 (nán - con trai, đàn ông)</strong>.",
+          "<strong>Kết luận:</strong> Nắm vững 3 số (一, 五, 八), cặp 大/小, cụm 大口/白马 và các từ 忙, 难, 好, 心, 门."
+        ],
+        miniQuestions: [
+          {
+            question: "Cụm 'miệng rộng' trong vở ghi là gì?",
+            options: ["大口 (dà kǒu)", "白马 (bái mǎ)", "小门 (xiǎo mén)", "大心 (dà xīn)"],
+            answer: 0,
+            feedback: "Chính xác! 大 (dà - rộng/to) + 口 (kǒu - miệng) = 大口."
+          },
+          {
+            question: "Số 8 tiếng Trung viết và đọc thế nào?",
+            options: ["五 (wǔ)", "八 (bā)", "一 (yī)", "九 (jiǔ)"],
+            answer: 1,
+            feedback: "Đúng! 八 (bā) <bát> nghĩa là số 8."
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "CĐ 2: Đại từ & Chào hỏi",
+        title: "Chuyên đề 2: Đại từ nhân xưng, Hậu tố số nhiều 们 & Chào hỏi",
+        summary: "Học đại từ nhân xưng (我, 你, 您, 他, 她), cách tạo số nhiều với 们 (men) và các câu chào hỏi – cảm ơn cơ bản.",
+        vocab: [
+          { hanzi: "我", pinyin: "wǒ", type: "ĐT nhân xưng", hanviet: "ngã", meaning: "tôi, mình, tao, tớ", note: "Ngôi 1 số ít" },
+          { hanzi: "你", pinyin: "nǐ", type: "Đại từ", hanviet: "nhĩ", meaning: "bạn, mày, cậu", note: "Ngôi 2 số ít" },
+          { hanzi: "您", pinyin: "nín", type: "Đại từ", hanviet: "nâm", meaning: "ông, bà (lịch sự)", note: "你 + 心" },
+          { hanzi: "他", pinyin: "tā", type: "Đại từ", hanviet: "tha", meaning: "anh ấy, chú ấy, bạn ấy", note: "Bộ Nhân đứng (亻) - nam" },
+          { hanzi: "她", pinyin: "tā", type: "Đại từ", hanviet: "tha", meaning: "chị ấy, cô ấy", note: "Bộ Nữ (女) - nữ" },
+          { hanzi: "们", pinyin: "men", type: "Hậu tố", hanviet: "môn", meaning: "biểu thị số nhiều", note: "Đặt sau đại từ" },
+          { hanzi: "你好", pinyin: "nǐ hǎo", type: "Câu chào", hanviet: "nhĩ hảo", meaning: "xin chào", note: "Chào thông thường" },
+          { hanzi: "您好", pinyin: "nín hǎo", type: "Câu chào", hanviet: "nâm hảo", meaning: "chào lịch sự", note: "Chào thầy cô/người lớn" },
+          { hanzi: "你们好", pinyin: "nǐmen hǎo", type: "Câu chào", hanviet: "nhĩ môn hảo", meaning: "chào các bạn", note: "Số nhiều" },
+          { hanzi: "谢谢", pinyin: "xièxie", type: "Động từ", hanviet: "tạ tạ", meaning: "cảm ơn", note: "Chữ sau thanh nhẹ" }
+        ],
+        examples: [
+          "<strong>Chào giảng viên:</strong> Dùng <em>您好 (nín hǎo)</em>; chào nhóm bạn cùng lớp: <em>你们好 (nǐmen hǎo)</em>.",
+          "<strong>Nhắc đến bạn học:</strong> Bạn nam dùng <em>他 (tā)</em>, bạn nữ dùng <em>她 (tā)</em>."
+        ],
+        hints: [
+          "<strong>Gợi ý 1:</strong> 他 (bộ 亻) dùng cho nam, 她 (bộ 女) dùng cho nữ.",
+          "<strong>Gợi ý 2:</strong> 们 (men) gắn sau đại từ để lập số nhiều (你们 = các bạn).",
+          "<strong>Kết luận:</strong> Phân biệt rõ 你好 / 您好 / 你们好 và ý nghĩa của 谢谢."
+        ],
+        miniQuestions: [
+          {
+            question: "Chào nhiều bạn cùng lúc dùng câu nào?",
+            options: ["你好", "您好", "你们好", "谢谢"],
+            answer: 2,
+            feedback: "Chính xác! 你们好 (nǐmen hǎo) nghĩa là chào các bạn."
+          },
+          {
+            question: "Chữ '她' (tā) dùng cho giới tính nào?",
+            options: ["Nữ (chị ấy, cô ấy)", "Nam (anh ấy, chú ấy)", "Dùng cho cả hai", "Chỉ đồ vật"],
+            answer: 0,
+            feedback: "Đúng! 她 có bộ Nữ (女) nên dùng cho nữ."
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "CĐ 3: Gia đình & Giới tính",
+        title: "Chuyên đề 3: Người thân gia đình, Giới tính & Sức khỏe",
+        summary: "Nắm từ vựng gia đình (家, 爸爸, 妈妈, 哥哥, 大哥, 妹妹, 弟弟), giới tính (男, 女), sức khỏe (身体) và đính chính ghi chú chữ 的.",
+        vocab: [
+          { hanzi: "家", pinyin: "jiā", type: "Danh từ", hanviet: "gia", meaning: "nhà", note: "Bộ Miên (宀)" },
+          { hanzi: "爸爸", pinyin: "bàba", type: "Danh từ", hanviet: "ba ba", meaning: "bố", note: "Âm sau thanh nhẹ" },
+          { hanzi: "妈妈", pinyin: "māma", type: "Danh từ", hanviet: "ma ma", meaning: "mẹ", note: "女 + 马" },
+          { hanzi: "哥哥", pinyin: "gēge", type: "Danh từ", hanviet: "ca ca", meaning: "anh trai", note: "Anh nói chung" },
+          { hanzi: "大哥", pinyin: "dàgē", type: "Danh từ", hanviet: "đại ca", meaning: "anh cả", note: "大 + 哥" },
+          { hanzi: "妹妹", pinyin: "mèimei", type: "Danh từ", hanviet: "muội muội", meaning: "em gái", note: "Bộ Nữ (女)" },
+          { hanzi: "弟弟", pinyin: "dìdi", type: "Danh từ", hanviet: "đệ đệ", meaning: "em trai", note: "Thanh 4 + nhẹ" },
+          { hanzi: "男", pinyin: "nán", type: "Danh từ", hanviet: "nam", meaning: "con trai, đàn ông", note: "田 + 力" },
+          { hanzi: "女", pinyin: "nǚ", type: "Danh từ", hanviet: "nữ", meaning: "phụ nữ, con gái", note: "Vận mẫu ü tròn môi" },
+          { hanzi: "身体", pinyin: "shēntǐ", type: "Danh từ", hanviet: "thân thể", meaning: "sức khỏe, cơ thể", note: "Hỏi thăm sức khỏe" }
+        ],
+        examples: [
+          "<strong>Giới thiệu gia đình:</strong> <em>爸爸、妈妈、大哥、哥哥、妹妹、弟弟。</em>",
+          "<strong>Đính chính vở ghi:</strong> Chữ <strong>的 (de)</strong> là trợ từ kết cấu ('của'), không phải 'chị cả' ('chị cả' là 大姐 dàjiě)."
+        ],
+        hints: [
+          "<strong>Gợi ý 1:</strong> Phân biệt 哥哥 (anh trai) và 大哥 (anh cả).",
+          "<strong>Gợi ý 2:</strong> 弟弟 là em trai, 妹妹 là em gái.",
+          "<strong>Kết luận:</strong> Nhớ chính xác nghĩa từng danh từ gia đình và 身体 (sức khỏe, cơ thể)."
+        ],
+        miniQuestions: [
+          {
+            question: "Từ nào nghĩa là 'em trai'?",
+            options: ["弟弟", "妹妹", "哥哥", "大哥"],
+            answer: 0,
+            feedback: "Chính xác! 弟弟 (dìdi) nghĩa là em trai."
+          },
+          {
+            question: "Danh từ '身体' (shēntǐ) nghĩa là gì?",
+            options: ["Trường học", "Sức khỏe, cơ thể", "Ngân hàng", "Tiếng Trung"],
+            answer: 1,
+            feedback: "Đúng! 身体 <thân thể> nghĩa là sức khỏe, cơ thể."
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "CĐ 4: Động từ & Địa điểm",
+        title: "Chuyên đề 4: Động từ (学, 去, 回, 见) & Địa điểm / Môn học",
+        summary: "Nắm 4 động từ cốt lõi và các danh từ 汉语, 学校, 老师, 家, 银行, cùng cụm câu 回家 và 回家见妈妈.",
+        vocab: [
+          { hanzi: "学", pinyin: "xué", type: "Động từ", hanviet: "học", meaning: "học", note: "学汉语: học tiếng Trung" },
+          { hanzi: "汉语", pinyin: "Hànyǔ", type: "Danh từ", hanviet: "Hán ngữ", meaning: "tiếng Trung", note: "Môn học" },
+          { hanzi: "去", pinyin: "qù", type: "Động từ", hanviet: "khứ", meaning: "đi, đến", note: "去学校 / 去银行" },
+          { hanzi: "学校", pinyin: "xuéxiào", type: "Danh từ", hanviet: "học hiệu", meaning: "trường học", note: "学 + 校" },
+          { hanzi: "老师", pinyin: "lǎoshī", type: "Danh từ", hanviet: "lão sư", meaning: "thầy, cô, giáo viên", note: "Thanh 3 + thanh 1" },
+          { hanzi: "回", pinyin: "huí", type: "Động từ", hanviet: "hồi", meaning: "về", note: "回家: về nhà" },
+          { hanzi: "见", pinyin: "jiàn", type: "Động từ", hanviet: "kiến", meaning: "gặp, thấy", note: "见妈妈: gặp mẹ" },
+          { hanzi: "银行", pinyin: "yínháng", type: "Danh từ", hanviet: "ngân hàng", meaning: "ngân hàng", note: "Đọc là yínháng" }
+        ],
+        examples: [
+          "<strong>回家 (huí jiā):</strong> Về nhà.",
+          "<strong>回家见妈妈 (huí jiā jiàn māma):</strong> Về nhà gặp mẹ."
+        ],
+        hints: [
+          "<strong>Gợi ý 1:</strong> 去/回 + địa điểm trực tiếp, không cần giới từ.",
+          "<strong>Gợi ý 2:</strong> 回家见妈妈 xếp hành động về nhà trước, gặp mẹ sau.",
+          "<strong>Kết luận:</strong> Ghi nhớ 4 động từ 学, 去, 回, 见 và các danh từ 汉语, 学校, 老师, 银行."
+        ],
+        miniQuestions: [
+          {
+            question: "Cụm '回家' (huí jiā) nghĩa là gì?",
+            options: ["Về nhà", "Đi học", "Gặp thầy", "Ra ngân hàng"],
+            answer: 0,
+            feedback: "Chính xác! 回 (về) + 家 (nhà) = 回家 (về nhà)."
+          },
+          {
+            question: "Từ nào nghĩa là 'giáo viên, thầy, cô'?",
+            options: ["学校", "老师", "银行", "汉语"],
+            answer: 1,
+            feedback: "Đúng! 老师 (lǎoshī) <lão sư> nghĩa là thầy, cô, giáo viên."
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "CĐ 5: Phó từ & Nghi vấn",
+        title: "Chuyên đề 5: Phó từ (很, 太, 也, 不), Trợ từ 吗 & Biến điệu",
+        summary: "Nắm vị trí phó từ trước HDT/ĐT, mẫu câu 马大吗？, phó từ 也 (cũng) và biến điệu thanh 2 của 不 trước thanh 4.",
+        vocab: [
+          { hanzi: "很", pinyin: "hěn", type: "PT mức độ", hanviet: "ngận", meaning: "rất + HDT", note: "VD: 很忙, 很难" },
+          { hanzi: "太", pinyin: "tài", type: "PT mức độ", hanviet: "thái", meaning: "... quá", note: "Mức độ cao" },
+          { hanzi: "也", pinyin: "yě", type: "Phó từ", hanviet: "dã", meaning: "cũng", note: "Đứng trước phó từ khác" },
+          { hanzi: "不", pinyin: "bù", type: "Phó từ", hanviet: "bất", meaning: "không", note: "Phó từ + HDT/ĐT" },
+          { hanzi: "吗", pinyin: "ma", type: "Trợ từ nghi vấn", hanviet: "ma", meaning: "... không?", note: "Đặt cuối câu" },
+          { hanzi: "马大吗？", pinyin: "mǎ dà ma?", type: "Câu hỏi", hanviet: "mã đại ma", meaning: "Ngựa to không?", note: "Ví dụ trong vở" }
+        ],
+        examples: [
+          "<strong>马大吗？(mǎ dà ma?):</strong> Ngựa to không?",
+          "<strong>我也很忙 (Wǒ yě hěn máng):</strong> Tôi cũng rất bận."
+        ],
+        hints: [
+          "<strong>Gợi ý 1:</strong> Phó từ đứng trước HDT/ĐT; 也 đứng trước 很/不.",
+          "<strong>Gợi ý 2:</strong> 不 đọc là <em>bú</em> (thanh 2) khi đứng trước thanh 4 (như 不去 bú qù, 不大 bú dà).",
+          "<strong>Kết luận:</strong> Làm chủ 很, 太, 也, 不 và 吗."
+        ],
+        miniQuestions: [
+          {
+            question: "Câu '马大吗？' nghĩa là gì?",
+            options: ["Ngựa to không?", "Ngựa trắng không?", "Miệng to không?", "Bạn bận không?"],
+            answer: 0,
+            feedback: "Chính xác! 马 (ngựa) + 大 (to) + 吗 (không?) = Ngựa to không?."
+          },
+          {
+            question: "Phó từ '也' (yě) nghĩa là gì?",
+            options: ["cũng", "rất", "không", "quá"],
+            answer: 0,
+            feedback: "Đúng! 也 (yě) nghĩa là 'cũng'."
+          }
+        ]
+      }
+    ],
+
+    // 70 câu trắc nghiệm bám sát vở ghi
+    questions: [
+      // CĐ 1 (1-14)
+      { id: 1, topic: 1, question: "'一' (yī) có âm Hán Việt và nghĩa là gì?", options: ["<nhất> - số 1", "<ngũ> - số 5", "<bát> - số 8", "<đại> - to"], answer: 0, hint: "Số đếm đầu tiên.", explanation: "一 (yī) <nhất> nghĩa là số 1." },
+      { id: 2, topic: 1, question: "'五' (wǔ) là số mấy?", options: ["Số 1", "Số 5", "Số 8", "Số 2"], answer: 1, hint: "Âm Hán Việt là <ngũ>.", explanation: "五 (wǔ) <ngũ> nghĩa là số 5." },
+      { id: 3, topic: 1, question: "'八' (bā) có âm Hán Việt và nghĩa là gì?", options: ["<bát> - số 8", "<tiểu> - nhỏ", "<khẩu> - miệng", "<mã> - ngựa"], answer: 0, hint: "Bắt đầu bằng chữ b.", explanation: "八 (bā) <bát> nghĩa là số 8." },
+      { id: 4, topic: 1, question: "Từ '小' (xiǎo) <tiểu> nghĩa là gì?", options: ["To, lớn", "Nhỏ, bé", "Trắng", "Bận rộn"], answer: 1, hint: "Đối nghĩa với 大.", explanation: "小 (xiǎo) <tiểu> nghĩa là nhỏ, bé." },
+      { id: 5, topic: 1, question: "Từ '大' (dà) <đại> nghĩa là gì?", options: ["Lớn, to", "Nhỏ", "Khó", "Về"], answer: 0, hint: "Xuất hiện trong 大口 và 马大吗？", explanation: "大 (dà) <đại> nghĩa là lớn, to." },
+      { id: 6, topic: 1, question: "'口' (kǒu) <khẩu> nghĩa là gì?", options: ["Cửa", "Miệng", "Ngựa", "Trái tim"], answer: 1, hint: "Ghép với 大 thành 大口.", explanation: "口 (kǒu) <khẩu> nghĩa là miệng." },
+      { id: 7, topic: 1, question: "Cụm '大口' (dà kǒu) nghĩa là gì?", options: ["Miệng rộng", "Ngựa to", "Cửa lớn", "Số 8"], answer: 0, hint: "大 (rộng/to) + 口 (miệng).", explanation: "大口 (dà kǒu) nghĩa là miệng rộng." },
+      { id: 8, topic: 1, question: "'马' (mǎ) <mã> thuộc từ loại gì và nghĩa là gì?", options: ["Danh từ - ngựa", "Động từ - chạy", "Số từ - số 5", "Trợ từ - không?"], answer: 0, hint: "Con vật quen thuộc trong bài.", explanation: "马 (mǎ) <mã> là danh từ nghĩa là ngựa." },
+      { id: 9, topic: 1, question: "'白' (bái) <bạch> nghĩa là gì?", options: ["Đen", "Trắng, màu trắng", "Tốt", "Khó"], answer: 1, hint: "Có trong 白马.", explanation: "白 (bái) <bạch> nghĩa là trắng, màu trắng." },
+      { id: 10, topic: 1, question: "Cụm '白马' (bái mǎ) nghĩa là gì?", options: ["Ngựa trắng", "Ngựa đen", "Cửa trắng", "Miệng trắng"], answer: 0, hint: "白 (trắng) + 马 (ngựa).", explanation: "白马 (bái mǎ) nghĩa là ngựa trắng." },
+      { id: 11, topic: 1, question: "'心' (xīn) <tâm> nghĩa là gì?", options: ["Trái tim", "Miệng", "Sức khỏe", "Nhà"], answer: 0, hint: "Nằm dưới chữ 您.", explanation: "心 (xīn) <tâm> nghĩa là trái tim." },
+      { id: 12, topic: 1, question: "'门' (mén) <môn> nghĩa là gì?", options: ["Cửa, cổng", "Ngựa", "Trường học", "Ngân hàng"], answer: 0, hint: "Gần âm với 们 (men).", explanation: "门 (mén) <môn> nghĩa là cửa, cổng." },
+      { id: 13, topic: 1, question: "'忙' (máng) nghĩa là gì?", options: ["Bận rộn", "Khó", "Tốt", "Trắng"], answer: 0, hint: "Có bộ Tâm đứng (忄).", explanation: "忙 (máng) nghĩa là bận rộn." },
+      { id: 14, topic: 1, question: "'难' (nán) <nan> nghĩa là gì?", options: ["Khó", "Dễ", "Bận", "Vui"], answer: 0, hint: "Phân biệt với 男 (đàn ông/con trai).", explanation: "难 (nán) <nan> là hình dung từ nghĩa là khó." },
+
+      // CĐ 2 (15-28)
+      { id: 15, topic: 2, question: "'我' (wǒ) <ngã> nghĩa là gì?", options: ["Tôi, mình, tao, tớ", "Bạn, mày, cậu", "Ông, bà", "Anh ấy"], answer: 0, hint: "Đại từ ngôi thứ 1 số ít.", explanation: "我 (wǒ) <ngã> nghĩa là tôi, mình, tao, tớ." },
+      { id: 16, topic: 2, question: "'你' (nǐ) <nhĩ> nghĩa là gì?", options: ["Tôi", "Bạn, mày, cậu", "Cô ấy", "Họ"], answer: 1, hint: "Đại từ ngôi thứ 2 số ít.", explanation: "你 (nǐ) <nhĩ> nghĩa là bạn, mày, cậu." },
+      { id: 17, topic: 2, question: "'您' (nín) dùng để chỉ ai?", options: ["Ông, bà (xưng hô lịch sự)", "Bạn thân cùng lứa", "Em trai", "Con ngựa"], answer: 0, hint: "Có chữ 心 bên dưới 你.", explanation: "您 (nín) dùng để xưng hô lịch sự, kính trọng (ông, bà)." },
+      { id: 18, topic: 2, question: "'你好' (nǐ hǎo) nghĩa là gì?", options: ["Xin chào", "Cảm ơn", "Tạm biệt", "Chào các bạn"], answer: 0, hint: "Câu chào cơ bản nhất.", explanation: "你好 (nǐ hǎo) nghĩa là xin chào." },
+      { id: 19, topic: 2, question: "'您好' (nín hǎo) nghĩa là gì?", options: ["Chào một cách lịch sự", "Chào các bạn", "Ngựa to không?", "Về nhà"], answer: 0, hint: "Dùng với thầy cô, người lớn.", explanation: "您好 (nín hǎo) nghĩa là chào một cách lịch sự." },
+      { id: 20, topic: 2, question: "Hậu tố '们' (men) dùng để làm gì?", options: ["Thêm vào sau đại từ thể hiện số nhiều", "Đặt cuối câu hỏi", "Phủ định động từ", "Chỉ màu trắng"], answer: 0, hint: "Ví dụ: 你们好.", explanation: "们 (men) thêm vào sau đại từ để thể hiện số nhiều." },
+      { id: 21, topic: 2, question: "'你们好' (nǐmen hǎo) nghĩa là gì?", options: ["Chào các bạn", "Xin chào", "Chào lịch sự", "Cảm ơn"], answer: 0, hint: "你们 là số nhiều của 你.", explanation: "你们好 (nǐmen hǎo) nghĩa là chào các bạn." },
+      { id: 22, topic: 2, question: "'他' (tā) dùng cho đối tượng nào?", options: ["Anh ấy, chú ấy, bạn ấy (nam)", "Chị ấy, cô ấy (nữ)", "Mẹ", "Trường học"], answer: 0, hint: "Bên trái có bộ Nhân đứng (亻).", explanation: "他 (tā) chỉ anh ấy, chú ấy, bạn ấy." },
+      { id: 23, topic: 2, question: "'她' (tā) dùng cho đối tượng nào?", options: ["Chị ấy, cô ấy (nữ)", "Anh ấy (nam)", "Bố", "Ngựa"], answer: 0, hint: "Bên trái có bộ Nữ (女).", explanation: "她 (tā) chỉ chị ấy, cô ấy." },
+      { id: 24, topic: 2, question: "'谢谢' (xièxie) nghĩa là gì?", options: ["Cảm ơn", "Xin chào", "Bận rộn", "Khó"], answer: 0, hint: "Từ cảm ơn quen thuộc.", explanation: "谢谢 (xièxie) nghĩa là cảm ơn." },
+      { id: 25, topic: 2, question: "'好' (hǎo) có những nghĩa nào trong vở ghi?", options: ["tốt, đẹp, hay, ngon", "to, lớn, dài", "bận, mệt, khó", "đi, về, gặp"], answer: 0, hint: "Tính từ mang nghĩa tích cực.", explanation: "好 (hǎo) nghĩa là tốt, đẹp, hay, ngon." },
+      { id: 26, topic: 2, question: "Điểm giống nhau về phát âm giữa '他' và '她' là gì?", options: ["Đều đọc là tā", "Đều đọc là nǐ", "Đều đọc là wǒ", "Đều đọc là mén"], answer: 0, hint: "Khác chữ viết nhưng cùng Pinyin tā.", explanation: "Cả 他 và 她 đều phiên âm là tā." },
+      { id: 27, topic: 2, question: "Phân biệt '门' (mén) và '们' (men): phát biểu nào đúng?", options: ["门 là cửa/cổng; 们 là hậu tố số nhiều", "门 là số nhiều; 们 là cửa", "Cả hai đều là cửa", "Cả hai đều là số nhiều"], answer: 0, hint: "Chú ý thanh điệu và bộ thủ.", explanation: "门 (mén) nghĩa là cửa, cổng; 们 (men) thêm sau đại từ thể hiện số nhiều." },
+      { id: 28, topic: 2, question: "Ghép 我 + 们 được từ nào?", options: ["我们 (chúng tôi/mình)", "你们 (các bạn)", "他们 (họ)", "你好"], answer: 0, hint: "我 (tôi) + 们 (số nhiều).", explanation: "我们 (wǒmen) nghĩa là chúng tôi, chúng mình." },
+
+      // CĐ 3 (29-42)
+      { id: 29, topic: 3, question: "'爸爸' (bàba) nghĩa là gì?", options: ["Bố", "Mẹ", "Anh trai", "Em trai"], answer: 0, hint: "Từ đầu tiên trong nhóm gia đình cột phải.", explanation: "爸爸 (bàba) nghĩa là bố." },
+      { id: 30, topic: 3, question: "'妈妈' (māma) nghĩa là gì?", options: ["Mẹ", "Bố", "Em gái", "Anh cả"], answer: 0, hint: "Có bộ Nữ (女) + 马.", explanation: "妈妈 (māma) nghĩa là mẹ." },
+      { id: 31, topic: 3, question: "'哥哥' (gēge) nghĩa là gì?", options: ["Anh trai", "Anh cả", "Em trai", "Em gái"], answer: 0, hint: "Anh trai nói chung.", explanation: "哥哥 (gēge) nghĩa là anh trai." },
+      { id: 32, topic: 3, question: "'大哥' (dàgē) nghĩa là gì?", options: ["Anh cả", "Em trai", "Bố", "Mẹ"], answer: 0, hint: "大 + 哥.", explanation: "大哥 (dàgē) nghĩa là anh cả." },
+      { id: 33, topic: 3, question: "'妹妹' (mèimei) nghĩa là gì?", options: ["Em gái", "Em trai", "Mẹ", "Chị gái"], answer: 0, hint: "Có bộ Nữ (女).", explanation: "妹妹 (mèimei) nghĩa là em gái." },
+      { id: 34, topic: 3, question: "'弟弟' (dìdi) nghĩa là gì?", options: ["Em trai", "Em gái", "Anh trai", "Bố"], answer: 0, hint: "Thanh 4 ở âm tiết đầu.", explanation: "弟弟 (dìdi) nghĩa là em trai." },
+      { id: 35, topic: 3, question: "'男' (nán) nghĩa là gì?", options: ["Con trai, đàn ông", "Phụ nữ, con gái", "Khó", "Bận"], answer: 0, hint: "田 + 力.", explanation: "男 (nán) nghĩa là con trai, đàn ông." },
+      { id: 36, topic: 3, question: "'女' (nǚ) <nữ> nghĩa là gì?", options: ["Phụ nữ, con gái", "Đàn ông, con trai", "Ngựa", "Nhà"], answer: 0, hint: "Đối lập với 男.", explanation: "女 (nǚ) <nữ> nghĩa là phụ nữ, con gái." },
+      { id: 37, topic: 3, question: "'身体' (shēntǐ) <thân thể> nghĩa là gì?", options: ["Sức khỏe, cơ thể", "Trường học", "Ngân hàng", "Tiếng Trung"], answer: 0, hint: "Liên quan đến cơ thể/sức khỏe.", explanation: "身体 (shēntǐ) <thân thể> nghĩa là sức khỏe, cơ thể." },
+      { id: 38, topic: 3, question: "'家' (jiā) <gia> nghĩa là gì?", options: ["Nhà", "Trường", "Cửa", "Ngân hàng"], answer: 0, hint: "Có trong 回家.", explanation: "家 (jiā) <gia> nghĩa là nhà." },
+      { id: 39, topic: 3, question: "Trong vở ghi có '的 /de/ chị cả' — nhận xét nào đúng?", options: ["Chú thích nhầm; 的 là trợ từ kết cấu ('của'), 'chị cả' là 大姐", "Chú thích hoàn toàn đúng", "的 là số từ", "的 là động từ"], answer: 0, hint: "Kiểm tra lại ngữ pháp chữ 的.", explanation: "的 (de) là trợ từ kết cấu ('của'), không phải 'chị cả'." },
+      { id: 40, topic: 3, question: "Cụm '妈妈和妹妹' nghĩa là gì?", options: ["Mẹ và em gái", "Bố và anh trai", "Em trai và bố", "Thầy và trò"], answer: 0, hint: "妈妈 (mẹ) + 妹妹 (em gái).", explanation: "妈妈和妹妹 nghĩa là mẹ và em gái." },
+      { id: 41, topic: 3, question: "Từ nào dưới đây KHÔNG phải danh từ chỉ người thân trong gia đình?", options: ["银行", "爸爸", "弟弟", "妹妹"], answer: 0, hint: "银行 là địa điểm.", explanation: "银行 (yínháng) nghĩa là ngân hàng, không phải người thân." },
+      { id: 42, topic: 3, question: "Ghép '大' với '哥' tạo thành từ nào?", options: ["大哥 (anh cả)", "哥哥 (anh trai)", "弟弟 (em trai)", "妹妹 (em gái)"], answer: 0, hint: "大 + 哥.", explanation: "大 + 哥 → 大哥 (dàgē) nghĩa là anh cả." },
+
+      // CĐ 4 (43-56)
+      { id: 43, topic: 4, question: "'学' (xué) <học> nghĩa là gì?", options: ["Học", "Đi", "Về", "Gặp"], answer: 0, hint: "Động từ cốt lõi.", explanation: "学 (xué) <học> nghĩa là học." },
+      { id: 44, topic: 4, question: "'汉语' (Hànyǔ) nghĩa là gì?", options: ["Tiếng Trung", "Trường học", "Ngân hàng", "Giáo viên"], answer: 0, hint: "Ngôn ngữ đang học.", explanation: "汉语 (Hànyǔ) nghĩa là tiếng Trung." },
+      { id: 45, topic: 4, question: "'去' (qù) <khứ> nghĩa là gì?", options: ["Đi, đến", "Về", "Gặp", "Học"], answer: 0, hint: "Động từ chỉ sự di chuyển tới.", explanation: "去 (qù) <khứ> nghĩa là đi, đến." },
+      { id: 46, topic: 4, question: "'学校' (xuéxiào) <học hiệu> nghĩa là gì?", options: ["Trường học", "Ngân hàng", "Nhà", "Cửa"], answer: 0, hint: "Nơi học tập.", explanation: "学校 (xuéxiào) <học hiệu> nghĩa là trường học." },
+      { id: 47, topic: 4, question: "'老师' (lǎoshī) <lão sư> nghĩa là gì?", options: ["Thầy, cô, giáo viên", "Anh cả", "Em gái", "Ngựa"], answer: 0, hint: "Người dạy học.", explanation: "老师 (lǎoshī) <lão sư> nghĩa là thầy, cô, giáo viên." },
+      { id: 48, topic: 4, question: "'回' (huí) <hồi> nghĩa là gì?", options: ["Về", "Đi", "Gặp", "Học"], answer: 0, hint: "Có trong 回家.", explanation: "回 (huí) <hồi> nghĩa là về." },
+      { id: 49, topic: 4, question: "'见' (jiàn) <kiến> nghĩa là gì?", options: ["Gặp, thấy", "Đi", "Về", "Học"], answer: 0, hint: "Có trong 回家见妈妈.", explanation: "见 (jiàn) <kiến> nghĩa là gặp, thấy." },
+      { id: 50, topic: 4, question: "'银行' (yínháng) nghĩa là gì?", options: ["Ngân hàng", "Trường học", "Nhà", "Sức khỏe"], answer: 0, hint: "Nơi giao dịch ngân hàng.", explanation: "银行 (yínháng) nghĩa là ngân hàng." },
+      { id: 51, topic: 4, question: "'回家' (huí jiā) nghĩa là gì?", options: ["Về nhà", "Đi học", "Gặp mẹ", "Đến ngân hàng"], answer: 0, hint: "回 (về) + 家 (nhà).", explanation: "回家 (huí jiā) nghĩa là về nhà." },
+      { id: 52, topic: 4, question: "'回家见妈妈' nghĩa là gì?", options: ["Về nhà gặp mẹ", "Đi trường gặp thầy", "Về nhà gặp bố", "Đi ngân hàng"], answer: 0, hint: "Mẫu câu trực tiếp ở cuối cột trái.", explanation: "回家见妈妈 nghĩa là về nhà gặp mẹ." },
+      { id: 53, topic: 4, question: "Cụm '学汉语' nghĩa là gì?", options: ["Học tiếng Trung", "Đi trường học", "Về nhà", "Gặp giáo viên"], answer: 0, hint: "学 (học) + 汉语 (tiếng Trung).", explanation: "学汉语 nghĩa là học tiếng Trung." },
+      { id: 54, topic: 4, question: "Cụm '去学校' nghĩa là gì?", options: ["Đi trường học", "Về nhà", "Gặp mẹ", "Đi ngân hàng"], answer: 0, hint: "去 (đi) + 学校 (trường học).", explanation: "去学校 nghĩa là đi trường học." },
+      { id: 55, topic: 4, question: "Cụm '去银行' nghĩa là gì?", options: ["Đi ngân hàng", "Đi học", "Về nhà", "Gặp thầy"], answer: 0, hint: "去 (đi) + 银行 (ngân hàng).", explanation: "去银行 nghĩa là đi ngân hàng." },
+      { id: 56, topic: 4, question: "Cụm '见老师' nghĩa là gì?", options: ["Gặp thầy/cô/giáo viên", "Về nhà", "Học tiếng Trung", "Đi ngân hàng"], answer: 0, hint: "见 (gặp) + 老师 (giáo viên).", explanation: "见老师 nghĩa là gặp thầy, cô, giáo viên." },
+
+      // CĐ 5 (57-70)
+      { id: 57, topic: 5, question: "'很' (hěn) là từ loại gì và nghĩa là gì?", options: ["PT mức độ - rất (+ HDT)", "Danh từ - nhà", "Động từ - đi", "Số từ - số 1"], answer: 0, hint: "Ghi ở đầu cột phải.", explanation: "很 (hěn) là phó từ mức độ, nghĩa là rất + HDT." },
+      { id: 58, topic: 5, question: "'太' (tài) là từ loại gì và nghĩa là gì?", options: ["PT mức độ - ... quá", "Danh từ - mẹ", "Động từ - gặp", "Số từ - số 8"], answer: 0, hint: "Biểu thị mức độ quá.", explanation: "太 (tài) là phó từ mức độ, nghĩa là ... quá." },
+      { id: 59, topic: 5, question: "'也' (yě) nghĩa là gì?", options: ["cũng", "rất", "không", "quá"], answer: 0, hint: "Phó từ chỉ sự tương đồng.", explanation: "也 (yě) là phó từ nghĩa là cũng." },
+      { id: 60, topic: 5, question: "'不' (bù) <bất> nghĩa là gì?", options: ["không", "rất", "cũng", "quá"], answer: 0, hint: "Phó từ phủ định.", explanation: "不 (bù) <bất> là phó từ nghĩa là không." },
+      { id: 61, topic: 5, question: "Cấu trúc ghi dưới chữ '不' trong vở là gì?", options: ["Phó từ + HDT/ĐT", "Danh từ + 吗", "Động từ + 们", "Số từ + 家"], answer: 0, hint: "Đặt trước hình dung từ hoặc động từ.", explanation: "Vở ghi: Phó từ + HDT/ĐT." },
+      { id: 62, topic: 5, question: "'吗' (ma) là từ loại gì và dùng để làm gì?", options: ["Trợ từ nghi vấn - đặt cuối câu hỏi (... không?)", "Danh từ - ngựa", "Động từ - học", "Số từ - số 5"], answer: 0, hint: "Dùng trong 马大吗？", explanation: "吗 (ma) là trợ từ nghi vấn nghĩa là ... không?" },
+      { id: 63, topic: 5, question: "Câu '马大吗？' nghĩa là gì?", options: ["Ngựa to không?", "Ngựa trắng không?", "Bạn bận không?", "Nhà to không?"], answer: 0, hint: "马 (ngựa) + 大 (to) + 吗 (không?).", explanation: "马大吗？ nghĩa là Ngựa to không?." },
+      { id: 64, topic: 5, question: "Cụm '很忙' nghĩa là gì?", options: ["Rất bận", "Rất khó", "Rất to", "Rất tốt"], answer: 0, hint: "很 (rất) + 忙 (bận).", explanation: "很忙 nghĩa là rất bận." },
+      { id: 65, topic: 5, question: "Cụm '很难' nghĩa là gì?", options: ["Rất khó", "Rất bận", "Rất nhỏ", "Rất trắng"], answer: 0, hint: "很 (rất) + 难 (khó).", explanation: "很难 nghĩa là rất khó." },
+      { id: 66, topic: 5, question: "Cụm '很好' nghĩa là gì?", options: ["Rất tốt / rất đẹp / rất hay", "Rất bận", "Không đi", "Về nhà"], answer: 0, hint: "很 (rất) + 好 (tốt).", explanation: "很好 nghĩa là rất tốt/đẹp/hay." },
+      { id: 67, topic: 5, question: "Khi 不 đứng trước thanh 4 (như 去 qù), 不 thường đọc thế nào?", options: ["bú (thanh 2)", "bù (thanh 4)", "bǔ (thanh 3)", "bū (thanh 1)"], answer: 0, hint: "Biến điệu thanh 2 trước thanh 4.", explanation: "不 đứng trước thanh 4 biến thành thanh 2 (bú qù)." },
+      { id: 68, topic: 5, question: "Câu '我也不忙' nghĩa là gì?", options: ["Tôi cũng không bận", "Tôi rất bận", "Tôi đi trường", "Tôi cảm ơn"], answer: 0, hint: "我 (tôi) + 也 (cũng) + 不 (không) + 忙 (bận).", explanation: "我也不忙 nghĩa là Tôi cũng không bận." },
+      { id: 69, topic: 5, question: "Câu '他去学校吗？' nghĩa là gì?", options: ["Anh ấy có đi trường học không?", "Anh ấy về nhà rồi", "Cô ấy rất bận", "Tôi học tiếng Trung"], answer: 0, hint: "他 (anh ấy) + 去学校 (đi trường học) + 吗 (không?).", explanation: "他去学校吗？ nghĩa là Anh ấy đi trường học không?." },
+      { id: 70, topic: 5, question: "Muốn nói 'Tôi đi trường học' thì viết thế nào?", options: ["我去学校", "我回银行", "我见妈妈", "我很好"], answer: 0, hint: "我 (tôi) + 去 (đi) + 学校 (trường học).", explanation: "我去学校 nghĩa là Tôi đi trường học." }
+    ]
+  };
+
+  // =========================================================================
+  // QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE
+  // =========================================================================
+  const STORAGE_KEY = "study_hub_state_v2";
+  const CUSTOM_DECKS_KEY = "study_hub_custom_decks_v2";
+
+  function loadCustomDecks() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_DECKS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.assign(window.STUDY_APP_DECKS, parsed);
+      }
+    } catch (e) { console.warn(e); }
+  }
+
+  function saveCustomDecksToStorage() {
+    const builtInIds = ["cn-basic-1"];
+    const customOnly = {};
+    Object.keys(window.STUDY_APP_DECKS).forEach(k => {
+      if (!builtInIds.includes(k)) customOnly[k] = window.STUDY_APP_DECKS[k];
+    });
+    localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(customOnly));
+  }
+
+  let hubState = {
+    activeDeckId: "cn-basic-1",
+    mode: "study",
+    perDeck: {}
+  };
+
+  function getDeckState(deckId) {
+    if (!hubState.perDeck[deckId]) {
+      hubState.perDeck[deckId] = {
+        currentStepId: 1,
+        stepAssessments: {},
+        stepHintsRevealed: {},
+        miniAnswers: {},
+        quizAnswers: {},
+        quizHintsShown: {},
+        wrongOnlyFilter: false,
+        topicFilter: "all",
+        notes: {}
+      };
+    }
+    return hubState.perDeck[deckId];
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) hubState = Object.assign({}, hubState, JSON.parse(saved));
+    } catch (e) { console.warn(e); }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(hubState));
+    } catch (e) { console.warn(e); }
+  }
+
+  function getCurrentDeck() {
+    return window.STUDY_APP_DECKS[hubState.activeDeckId] || Object.values(window.STUDY_APP_DECKS)[0];
+  }
+
+  // =========================================================================
+  // RENDER ĐỀ & CHUYỂN CHẾ ĐỘ
+  // =========================================================================
+  function renderDeckSelector() {
+    const sel = document.getElementById("deckSelector");
+    sel.innerHTML = "";
+    Object.values(window.STUDY_APP_DECKS).forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = d.title;
+      if (d.id === hubState.activeDeckId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function selectDeck(deckId) {
+    hubState.activeDeckId = deckId;
+    saveState();
+    refreshAll();
+  }
+
+  function switchMode(mode) {
+    hubState.mode = mode;
+    saveState();
+    document.getElementById("btnModeStudy").classList.toggle("active", mode === "study");
+    document.getElementById("btnModeQuiz").classList.toggle("active", mode === "quiz");
+    document.getElementById("studySection").classList.toggle("hidden", mode !== "study");
+    document.getElementById("quizSection").classList.toggle("hidden", mode !== "quiz");
+    if (mode === "study") { renderStepNav(); renderStepContent(); }
+    else { populateTopicFilter(); renderQuiz(); }
+  }
+
+  function updateProgress() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+
+    document.getElementById("deckTitleDisplay").textContent = deck.title;
+    document.getElementById("deckSubtitleDisplay").textContent = deck.subtitle || "";
+
+    const totalSteps = deck.steps.length;
+    let mastered = 0;
+    deck.steps.forEach(s => { if (ds.stepAssessments[s.id] === "mastered") mastered++; });
+
+    const totalQ = deck.questions.length;
+    let correctQ = 0;
+    deck.questions.forEach(q => { if (ds.quizAnswers[q.id] === q.answer) correctQ++; });
+
+    const pct = Math.round((((mastered / (totalSteps || 1)) + (correctQ / (totalQ || 1))) / 2) * 100);
+    document.getElementById("overallPercentBadge").textContent = `${pct}%`;
+    document.getElementById("overallProgressBar").style.width = `${pct}%`;
+    document.getElementById("studyProgressText").textContent = `Chuyên đề nắm vững: ${mastered}/${totalSteps}`;
+    document.getElementById("quizProgressText").textContent = `Trắc nghiệm đúng: ${correctQ}/${totalQ}`;
+    document.getElementById("quizCountBadge").textContent = `${totalQ} câu`;
+  }
+
+  // =========================================================================
+  // ÔN TẬP TỪNG BƯỚC
+  // =========================================================================
+  function renderStepNav() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const nav = document.getElementById("stepNav");
+    nav.innerHTML = "";
+
+    deck.steps.forEach(step => {
+      const btn = document.createElement("button");
+      btn.className = "step-pill" + (step.id === ds.currentStepId ? " active" : "");
+      const lvl = ds.stepAssessments[step.id] || "";
+      btn.innerHTML = `<span class="status-dot ${lvl}"></span><span>${step.shortTitle}</span>`;
+      btn.onclick = () => {
+        ds.currentStepId = step.id;
+        saveState();
+        renderStepNav();
+        renderStepContent();
+        loadNote();
+      };
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderStepContent() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const step = deck.steps.find(s => s.id === ds.currentStepId) || deck.steps[0];
+    const card = document.getElementById("stepContentCard");
+    const revealed = ds.stepHintsRevealed[step.id] || 0;
+    const lvl = ds.stepAssessments[step.id] || "";
+
+    const rows = (step.vocab || []).map(v => `
+      <tr>
+        <td><span class="hanzi">${v.hanzi || ""}</span></td>
+        <td><span class="pinyin">${v.pinyin || ""}</span></td>
+        <td>${v.type || ""}</td>
+        <td><span class="hanviet">${v.hanviet ? "&lt;" + v.hanviet + "&gt;" : ""}</span></td>
+        <td><strong>${v.meaning || ""}</strong></td>
+        <td style="color:var(--text-muted); font-size:0.83rem;">${v.note || ""}</td>
+      </tr>
+    `).join("");
+
+    const examplesHtml = (step.examples || []).map(ex => `<li>${ex}</li>`).join("");
+    const hintsHtml = (step.hints || []).map((h, i) => `<div class="hint-step ${i < revealed ? "visible" : ""}">${h}</div>`).join("");
+
+    const miniHtml = (step.miniQuestions || []).map((mq, qIdx) => {
+      const key = `${step.id}-${qIdx}`;
+      const chosen = ds.miniAnswers[key];
+      const answered = chosen !== undefined;
+      const opts = mq.options.map((opt, oIdx) => {
+        let cls = "mini-opt";
+        if (answered) {
+          if (oIdx === mq.answer) cls += " correct";
+          else if (oIdx === chosen) cls += " wrong";
+        }
+        return `<button class="${cls}" onclick="answerMini(${step.id}, ${qIdx}, ${oIdx})">${opt}</button>`;
+      }).join("");
+
+      const fb = answered
+        ? `<div class="mini-feedback" style="color:${chosen === mq.answer ? "var(--success)" : "var(--danger)"};">${chosen === mq.answer ? "✔ " : "✘ "}${mq.feedback}</div>`
+        : "";
+
+      return `<div class="mini-q"><div style="font-weight:600; font-size:0.92rem;">Câu ${qIdx + 1}: ${mq.question}</div><div class="mini-options">${opts}</div>${fb}</div>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="section-title"><span>${step.title}</span></div>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:10px;">${step.summary || ""}</p>
+
+      ${rows ? `<div class="table-responsive"><table><thead><tr><th>Chữ Hán</th><th>Pinyin</th><th>Từ loại</th><th>Hán Việt</th><th>Nghĩa</th><th>Ghi chú</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+
+      ${examplesHtml ? `<div class="example-box"><h4>Ví dụ thực tế</h4><ul>${examplesHtml}</ul></div>` : ""}
+
+      <div class="hint-box">
+        <div class="hint-header">
+          <strong style="font-size:0.9rem; color:#92400e;">Gợi ý mở dần (${revealed}/${(step.hints || []).length})</strong>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-warning" onclick="revealNextHint(${step.id})" ${revealed >= (step.hints || []).length ? "disabled" : ""}>
+              ${revealed === 0 ? "Gợi ý 1" : revealed === 1 ? "Gợi ý 2" : revealed === 2 ? "Kết luận" : "Đã mở hết"}
+            </button>
+            ${revealed > 0 ? `<button class="btn btn-outline" onclick="resetHints(${step.id})">Thu gọn</button>` : ""}
+          </div>
+        </div>
+        ${hintsHtml}
+      </div>
+
+      <div class="mini-check">
+        <h4 style="font-size:0.93rem; margin-bottom:8px; color:var(--primary-dark);">Kiểm tra nhanh tại chỗ</h4>
+        ${miniHtml}
+      </div>
+
+      <div class="self-assess">
+        <strong style="font-size:0.88rem;">Tự đánh giá:</strong>
+        <div class="assess-group">
+          <button class="assess-btn ${lvl === "unsure" ? "active" : ""}" data-level="unsure" onclick="setAssessment(${step.id}, 'unsure')">Chưa rõ</button>
+          <button class="assess-btn ${lvl === "partial" ? "active" : ""}" data-level="partial" onclick="setAssessment(${step.id}, 'partial')">Tạm hiểu</button>
+          <button class="assess-btn ${lvl === "mastered" ? "active" : ""}" data-level="mastered" onclick="setAssessment(${step.id}, 'mastered')">Đã nắm vững</button>
+        </div>
+      </div>
+
+      <div class="step-footer-nav">
+        <button class="btn btn-outline" onclick="navigateStep(-1)" ${step.id === 1 ? "disabled" : ""}>← Trước</button>
+        ${step.id < deck.steps.length
+          ? `<button class="btn btn-primary" onclick="navigateStep(1)">Tiếp theo →</button>`
+          : `<button class="btn btn-primary" onclick="switchMode('quiz')">Làm Trắc nghiệm →</button>`
+        }
+      </div>
+    `;
+
+    loadNote();
+  }
+
+  function revealNextHint(stepId) {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const step = deck.steps.find(s => s.id === stepId);
+    const cur = ds.stepHintsRevealed[stepId] || 0;
+    if (cur < (step.hints || []).length) {
+      ds.stepHintsRevealed[stepId] = cur + 1;
+      saveState();
+      renderStepContent();
+    }
+  }
+
+  function resetHints(stepId) {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.stepHintsRevealed[stepId] = 0;
+    saveState();
+    renderStepContent();
+  }
+
+  function answerMini(stepId, qIdx, optIdx) {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.miniAnswers[`${stepId}-${qIdx}`] = optIdx;
+    saveState();
+    renderStepContent();
+  }
+
+  function setAssessment(stepId, level) {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.stepAssessments[stepId] = level;
+    saveState();
+    renderStepNav();
+    renderStepContent();
+    updateProgress();
+  }
+
+  function navigateStep(delta) {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const next = ds.currentStepId + delta;
+    if (next >= 1 && next <= deck.steps.length) {
+      ds.currentStepId = next;
+      saveState();
+      renderStepNav();
+      renderStepContent();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  // =========================================================================
+  // TRẮC NGHIỆM TƯƠNG TÁC
+  // =========================================================================
+  function populateTopicFilter() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const sel = document.getElementById("topicFilter");
+    sel.innerHTML = `<option value="all">Tất cả chuyên đề (${deck.questions.length} câu)</option>`;
+    deck.steps.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = String(s.id);
+      opt.textContent = s.shortTitle;
+      sel.appendChild(opt);
+    });
+    sel.value = ds.topicFilter || "all";
+  }
+
+  function renderQuiz() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    const topicVal = document.getElementById("topicFilter").value;
+    ds.topicFilter = topicVal;
+    saveState();
+
+    const container = document.getElementById("quizListContainer");
+
+    let answered = 0, correct = 0, wrong = 0;
+    deck.questions.forEach(q => {
+      const ans = ds.quizAnswers[q.id];
+      if (ans !== undefined) {
+        answered++;
+        if (ans === q.answer) correct++;
+        else wrong++;
+      }
+    });
+
+    const score10 = deck.questions.length ? ((correct / deck.questions.length) * 10).toFixed(1) : "0.0";
+    document.getElementById("statAnswered").textContent = `${answered}/${deck.questions.length}`;
+    document.getElementById("statCorrect").textContent = correct;
+    document.getElementById("statWrong").textContent = wrong;
+    document.getElementById("statScore").textContent = score10;
+    document.getElementById("wrongCountBadge").textContent = wrong;
+
+    const btnWrong = document.getElementById("btnWrongOnly");
+    btnWrong.style.background = ds.wrongOnlyFilter ? "var(--danger-bg)" : "#fff";
+    btnWrong.style.borderColor = ds.wrongOnlyFilter ? "var(--danger)" : "var(--border)";
+    btnWrong.style.color = ds.wrongOnlyFilter ? "var(--danger)" : "var(--text)";
+
+    const filtered = deck.questions.filter(q => {
+      const okTopic = topicVal === "all" || String(q.topic) === topicVal;
+      if (!okTopic) return false;
+      if (ds.wrongOnlyFilter) {
+        const ans = ds.quizAnswers[q.id];
+        return ans !== undefined && ans !== q.answer;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted);">Không có câu hỏi nào trong bộ lọc hiện tại.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(q => {
+      const userAns = ds.quizAnswers[q.id];
+      const isAnswered = userAns !== undefined;
+      const isCorrect = isAnswered && userAns === q.answer;
+      const hintShown = !!ds.quizHintsShown[q.id];
+
+      const optsHtml = q.options.map((opt, idx) => {
+        let cls = "quiz-opt";
+        if (isAnswered) {
+          if (idx === userAns && idx === q.answer) cls += " selected-correct";
+          else if (idx === userAns && idx !== q.answer) cls += " selected-wrong";
+          else if (idx === q.answer) cls += " reveal-correct";
+        }
+        const lbl = ["A", "B", "C", "D"][idx] || (idx + 1);
+        return `<button class="${cls}" onclick="selectQuizOption(${q.id}, ${idx})"><strong>${lbl}.</strong> ${opt}</button>`;
+      }).join("");
+
+      return `
+        <div class="quiz-item">
+          <div class="quiz-q-header">
+            <div class="quiz-q-text"><span class="badge" style="margin-right:6px;">Câu ${q.id} • CĐ ${q.topic}</span>${q.question}</div>
+            ${q.hint ? `<button class="btn btn-outline" style="padding:4px 9px; font-size:0.76rem; white-space:nowrap;" onclick="toggleQuizHint(${q.id})">${hintShown ? "Ẩn gợi ý" : "Gợi ý"}</button>` : ""}
+          </div>
+          ${q.hint ? `<div class="quiz-hint-text" style="display:${hintShown ? "block" : "none"};">💡 ${q.hint}</div>` : ""}
+          <div class="quiz-options">${optsHtml}</div>
+          ${isAnswered ? `<div class="quiz-explanation ${isCorrect ? "correct" : "wrong"}"><strong>${isCorrect ? "✔ Đúng!" : "✘ Sai."}</strong> ${q.explanation || ""}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectQuizOption(qId, optIdx) {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.quizAnswers[qId] = optIdx;
+    saveState();
+    renderQuiz();
+    updateProgress();
+  }
+
+  function toggleQuizHint(qId) {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.quizHintsShown[qId] = !ds.quizHintsShown[qId];
+    saveState();
+    renderQuiz();
+  }
+
+  function toggleWrongOnly() {
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.wrongOnlyFilter = !ds.wrongOnlyFilter;
+    saveState();
+    renderQuiz();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Xóa toàn bộ kết quả trắc nghiệm của đề này để làm lại?")) return;
+    const ds = getDeckState(getCurrentDeck().id);
+    ds.quizAnswers = {};
+    ds.quizHintsShown = {};
+    ds.wrongOnlyFilter = false;
+    saveState();
+    renderQuiz();
+    updateProgress();
+  }
+
+  // =========================================================================
+  // SỔ TAY GHI CHÚ & POMODORO
+  // =========================================================================
+  function loadNote() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    document.getElementById("noteTopicLabel").textContent = `Ghi chú — ${deck.title} (CĐ ${ds.currentStepId})`;
+    document.getElementById("topicNotebook").value = ds.notes[ds.currentStepId] || "";
+  }
+
+  function saveNote() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    ds.notes[ds.currentStepId] = document.getElementById("topicNotebook").value;
+    saveState();
+    document.getElementById("noteSavedMsg").textContent = "Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function clearCurrentNote() {
+    const deck = getCurrentDeck();
+    const ds = getDeckState(deck.id);
+    ds.notes[ds.currentStepId] = "";
+    document.getElementById("topicNotebook").value = "";
+    saveState();
+  }
+
+  let timerMode = "focus", timeLeft = 25 * 60, timerInterval = null;
+  function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+  function updTimer() { document.getElementById("timerDisplay").textContent = fmt(timeLeft); }
+  function setTimerMode(m) {
+    pauseTimer(); timerMode = m; timeLeft = (m === "focus" ? 25 : 5) * 60;
+    document.getElementById("tabFocus").classList.toggle("active", m === "focus");
+    document.getElementById("tabBreak").classList.toggle("active", m === "break");
+    updTimer();
+  }
+  function toggleTimer() {
+    if (timerInterval) { pauseTimer(); }
+    else {
+      document.getElementById("btnTimerStart").textContent = "Tạm dừng";
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) { timeLeft--; updTimer(); }
+        else { pauseTimer(); alert("Hết giờ phiên Pomodoro!"); }
+      }, 1000);
+    }
+  }
+  function pauseTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } document.getElementById("btnTimerStart").textContent = "Bắt đầu"; }
+  function resetTimer() { pauseTimer(); timeLeft = (timerMode === "focus" ? 25 : 5) * 60; updTimer(); }
+
+  // =========================================================================
+  // MODAL NẠP ĐỀ MỚI (JSON)
+  // =========================================================================
+  function openImportModal() { document.getElementById("importModal").classList.add("open"); }
+  function closeImportModal() { document.getElementById("importModal").classList.remove("open"); }
+
+  function fillSampleJson() {
+    const sample = {
+      id: "cn-basic-2",
+      title: "Đề 2: Mẫu Đề Mới (Thêm vào Hub)",
+      subtitle: "Ví dụ cấu trúc JSON để cắm đề mới không cần sửa code web",
+      steps: [
+        {
+          id: 1,
+          shortTitle: "CĐ 1: Từ vựng mới",
+          title: "Chuyên đề 1: Từ vựng mới",
+          summary: "Tóm tắt chuyên đề mới.",
+          vocab: [{ hanzi: "书", pinyin: "shū", type: "Danh từ", hanviet: "thư", meaning: "sách", note: "看书: đọc sách" }],
+          examples: ["<strong>看书 (kàn shū):</strong> Đọc sách."],
+          hints: ["Gợi ý 1", "Gợi ý 2", "Kết luận"],
+          miniQuestions: [{ question: "'书' nghĩa là gì?", options: ["Sách", "Bút", "Bàn", "Ghế"], answer: 0, feedback: "Chính xác! 书 nghĩa là sách." }]
+        }
+      ],
+      questions: [
+        { id: 1, topic: 1, question: "'书' (shū) nghĩa là gì?", options: ["Sách", "Vở", "Thước", "Cặp"], answer: 0, hint: "Đồ dùng học tập.", explanation: "书 (shū) <thư> nghĩa là sách." }
+      ]
+    };
+    document.getElementById("jsonInputArea").value = JSON.stringify(sample, null, 2);
+  }
+
+  function importDeckFromJson() {
+    try {
+      const raw = document.getElementById("jsonInputArea").value.trim();
+      const deckObj = JSON.parse(raw);
+      if (!deckObj.id || !deckObj.title || !Array.isArray(deckObj.steps) || !Array.isArray(deckObj.questions)) {
+        alert("JSON thiếu các trường bắt buộc: id, title, steps, questions.");
+        return;
+      }
+      window.STUDY_APP_DECKS[deckObj.id] = deckObj;
+      saveCustomDecksToStorage();
+      hubState.activeDeckId = deckObj.id;
+      saveState();
+      closeImportModal();
+      refreshAll();
+      alert("Đã nạp và kích hoạt đề mới thành công!");
+    } catch (err) {
+      alert("Lỗi định dạng JSON: " + err.message);
+    }
+  }
+
+  function clearCustomDecks() {
+    if (!confirm("Xóa toàn bộ các đề bạn đã nạp thêm bằng JSON?")) return;
+    localStorage.removeItem(CUSTOM_DECKS_KEY);
+    location.reload();
+  }
+
+  function refreshAll() {
+    renderDeckSelector();
+    updateProgress();
+    populateTopicFilter();
+    switchMode(hubState.mode || "study");
+    loadNote();
+  }
+
+  // Khởi tạo
+  loadCustomDecks();
+  loadState();
+  refreshAll();
+</script>
+</body>
+</html>
